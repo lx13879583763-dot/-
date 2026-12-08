@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; media-src 'self' https:; img-src 'self' data:; connect-src 'none';">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>词屿 · 背单词</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <svg class="svg-defs" aria-hidden="true">
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v16H6.5A2.5 2.5 0 0 0 4 21.5zM20 5.5A2.5 2.5 0 0 0 17.5 3H13v16h4.5a2.5 2.5 0 0 1 2.5 2.5z"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></symbol>
+    <symbol id="i-week" viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.83 2.83-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V21h-4v-.08A1.7 1.7 0 0 0 8.94 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.57 15 1.7 1.7 0 0 0 3 14H3v-4h.08A1.7 1.7 0 0 0 4.6 8.94a1.7 1.7 0 0 0-.34-1.88L4.2 7l2.83-2.83.06.06A1.7 1.7 0 0 0 9 4.57 1.7 1.7 0 0 0 10 3V3h4v.08A1.7 1.7 0 0 0 15.06 4.6a1.7 1.7 0 0 0 1.88-.34L17 4.2 19.83 7l-.06.06a1.7 1.7 0 0 0-.34 1.88A1.7 1.7 0 0 0 21 10h.08v4H21a1.7 1.7 0 0 0-1.6 1z"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 6v5h-5M4 18v-5h5M18.5 9A7 7 0 0 0 6 6.5L4 11M5.5 15A7 7 0 0 0 18 17.5l2-4.5"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V3h8v3M19 6l-1 15H6L5 6M10 10v7M14 10v7"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v10H3z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  </svg>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark"><span>W</span><i></i></div>
+        <div><strong>词屿</strong><small>把生词，变成自己的岛屿</small></div>
+      </div>
+      <nav class="nav">
+        <button class="nav-item active" data-view="today"><svg><use href="#i-plus"/></svg><span>今日录入</span><b id="nav-today-count">0</b></button>
+        <button class="nav-item" data-view="history"><svg><use href="#i-calendar"/></svg><span>每日记录</span></button>
+        <button class="nav-item" data-view="review"><svg><use href="#i-refresh"/></svg><span>默写复习</span></button>
+        <button class="nav-item" data-view="weeks"><svg><use href="#i-week"/></svg><span>每周合集</span></button>
+      </nav>
+      <div class="sidebar-note">
+        <span class="note-line"></span>
+        <p>不追求一天记住很多，<br>只追求每天都没有忘记。</p>
+      </div>
+      <button class="nav-item settings-link" data-view="settings"><svg><use href="#i-settings"/></svg><span>设置与数据</span></button>
+      <div class="local-badge"><i></i> 本地保存 · 离线可用</div>
+    </aside>
+
+    <main class="main">
+      <section id="view-today" class="view active">
+        <header class="page-header">
+          <div><p class="eyebrow" id="today-date">TODAY</p><h1>今天，也积累一点。</h1><p class="subtitle">把遇到的生词留在这里，释义、例句与发音会自动补全。</p></div>
+          <div class="streak-pill"><span id="streak-number">0</span><small>天连续记录</small></div>
+        </header>
+        <div class="stats-grid">
+          <div class="stat-card"><small>今日新增</small><strong id="stat-today">0</strong><span>个生词</span></div>
+          <div class="stat-card"><small>本周累计</small><strong id="stat-week">0</strong><span>个生词</span></div>
+          <div class="stat-card"><small>全部记录</small><strong id="stat-total">0</strong><span>条</span></div>
+          <div class="stat-card accent"><small>不重复词汇</small><strong id="stat-unique">0</strong><span>个</span></div>
+        </div>
+        <div class="entry-card">
+          <div class="entry-label"><label for="word-input">记录不会的词</label><span>每行一个，也可用逗号分隔</span></div>
+          <div class="entry-row">
+            <textarea id="word-input" rows="1" placeholder="输入单词后按 Enter，例如：abandon" spellcheck="false"></textarea>
+            <button id="add-button" class="primary-button"><svg><use href="#i-plus"/></svg>保存并查询</button>
+          </div>
+          <div class="entry-foot"><span id="input-hint">Enter 保存 · Shift + Enter 换行</span><span>保存后自动检索，无需手动整理</span></div>
+        </div>
+        <div class="today-layout">
+          <section class="word-list-panel">
+            <div class="section-heading"><h2>今日词单</h2><span id="today-list-count">0 个</span></div>
+            <div id="today-list" class="word-list"></div>
+          </section>
+          <section id="word-detail" class="detail-panel empty-detail">
+            <div class="empty-state"><div class="empty-book"><svg><use href="#i-book"/></svg></div><h3>从一个生词开始</h3><p>保存单词后，在这里查看释义、短语、例句和词形变化。</p></div>
+          </section>
+        </div>
+      </section>
+
+      <section id="view-history" class="view">
+        <header class="page-header"><div><p class="eyebrow">DAILY ARCHIVE</p><h1>每一天，都有迹可循。</h1><p class="subtitle">按录入日期和关键词查找，点击单词可查看完整学习卡片。</p></div></header>
+        <div class="toolbar">
+          <label class="search-box"><svg><use href="#i-search"/></svg><input id="history-search" placeholder="搜索单词或中文释义"></label>
+          <input id="history-date" type="date" class="date-input">
+          <button id="history-all" class="secondary-button">全部日期</button>
+        </div>
+        <div class="archive-summary" id="archive-summary"></div>
+        <div id="history-list" class="history-list"></div>
+      </section>
+
+      <section id="view-review" class="view">
+        <header class="page-header"><div><h1>默写复习</h1><p class="subtitle">选择录入日期，按释义写出单词。</p></div></header>
+
+        <form id="review-setup" class="review-panel">
+          <div class="review-settings">
+            <label for="review-date">录入日期
+              <select id="review-date" required disabled><option value="">请选择日期</option></select>
+            </label>
+            <label for="review-rounds">复习轮数
+              <input id="review-rounds" type="number" min="1" step="1" value="1" required>
+            </label>
+          </div>
+          <p id="review-setup-status" class="review-note" role="status"></p>
+          <button id="review-start" class="primary-button" disabled>开始默写</button>
+        </form>
+
+        <form id="review-quiz" class="review-panel hidden" novalidate>
+          <div class="review-meta">
+            <p id="review-progress" class="review-note" aria-live="polite"></p>
+            <button id="review-exit" type="button" class="text-button">退出本次练习</button>
+          </div>
+          <p id="review-source-note" class="review-note hidden"></p>
+          <h2 id="review-clue-title">释义</h2>
+          <p id="review-clue" aria-live="polite"></p>
+          <label for="review-answer">拼写答案</label>
+          <input id="review-answer" type="text" lang="en" spellcheck="false" autocomplete="off" autocapitalize="none" aria-describedby="review-clue review-feedback">
+          <p id="review-feedback" role="status" class="hidden"></p>
+          <div class="button-row">
+            <button id="review-submit" class="primary-button">检查答案</button>
+            <button id="review-skip" type="button" class="secondary-button">我不会</button>
+          </div>
+        </form>
+
+        <section id="review-summary" class="review-panel hidden" aria-labelledby="review-summary-title">
+          <h2 id="review-summary-title" tabindex="-1">默写完成</h2>
+          <p id="review-summary-detail" class="review-note"></p>
+          <dl class="review-results">
+            <div><dt>答对</dt><dd id="review-correct"></dd></div>
+            <div><dt>答错</dt><dd id="review-incorrect"></dd></div>
+            <div><dt>跳过</dt><dd id="review-skipped"></dd></div>
+          </dl>
+          <button id="review-again" class="primary-button">再练一次</button>
+        </section>
+      </section>
+
+      <section id="view-weeks" class="view">
+        <header class="page-header"><div><p class="eyebrow">WEEKLY COLLECTION</p><h1>把一周，装订成册。</h1><p class="subtitle">每周六、周日首次打开时自动生成；也会补生成遗漏的上一周合集。</p></div></header>
+        <div class="weekly-explain"><div><strong>每份合集包含</strong><span>每日数量统计 · 单词与释义 · 常用短语 · 双语例句 · 个人笔记</span></div><span class="file-types">HTML + CSV</span></div>
+        <div id="weeks-list" class="weeks-grid"></div>
+      </section>
+
+      <section id="view-settings" class="view">
+        <header class="page-header"><div><p class="eyebrow">SETTINGS & DATA</p><h1>你的词库，你做主。</h1><p class="subtitle">学习数据仅保存在本机，词典在线查询不会上传你的历史记录。</p></div></header>
+        <div class="settings-grid">
+          <section class="settings-card">
+            <h2>本地学习数据</h2><p>单词、笔记和每周合集均保存在软件目录下，可离线使用。</p>
+            <div class="data-path" id="data-path"></div>
+            <div class="button-row"><button id="open-data" class="secondary-button"><svg><use href="#i-folder"/></svg>打开数据文件夹</button><button id="export-backup" class="secondary-button"><svg><use href="#i-download"/></svg>备份学习数据</button></div>
+          </section>
+          <section class="settings-card">
+            <h2>Oxford 官方 API（可选）</h2><p>软件已内置你提供的《牛津高阶英汉双解词典（第10版）》离线内容。若另外拥有 Oxford Dictionaries API 凭据，可填写后补充账户授权范围内的在线数据。</p>
+            <div id="oxford-status" class="credential-status"></div>
+            <label class="field-label">App ID<input id="oxford-id" autocomplete="off" placeholder="你的 Oxford App ID"></label>
+            <label class="field-label">App Key<input id="oxford-key" type="password" autocomplete="off" placeholder="你的 Oxford App Key"></label>
+            <div class="button-row"><button id="save-oxford" class="primary-button">加密保存凭据</button><button id="clear-oxford" class="text-button">清除已保存凭据</button></div>
+            <small class="fine-print">凭据使用 Windows 系统加密后保存在本机。离线牛津词库来自你提供的本地文件，仅供本机个人学习使用，请勿将词库文件公开分发。</small>
+          </section>
+          <section class="settings-card wide">
+            <h2>词典来源说明</h2>
+            <div class="source-grid"><div><strong>牛津高阶第10版 · 离线</strong><p>来自你提供的本地 OALD10 词库：英汉双解释义、双语例句、常用搭配、CEFR 等级、词性、词形和语法信息。</p></div><div><strong>考试词库 · 离线</strong><p>ECDICT（MIT）：770,611 条英汉词条、CET4/CET6 标签、Oxford 3000 核心词标记与补充词形变化。</p></div><div><strong>发音与补充 · 在线</strong><p>有道词典公开查询与 Free Dictionary API 补充真人发音、额外短语和例句。断网时自动使用本地内容及系统英文语音。</p></div></div>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true"><div class="modal-backdrop"></div><div class="modal-card"><button id="modal-close" class="icon-button modal-close"><svg><use href="#i-close"/></svg></button><div id="modal-content"></div></div></div>
+  <dialog id="delete-dialog" class="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-message">
+    <form method="dialog">
+      <h2 id="delete-title">删除学习记录</h2>
+      <p id="delete-message"></p>
+      <div class="button-row">
+        <button class="secondary-button" value="cancel" autofocus>取消</button>
+        <button class="primary-button danger-button" value="delete">确认删除</button>
+      </div>
+    </form>
+  </dialog>
+  <div id="toast-container" class="toast-container"></div>
+  <script src="review.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

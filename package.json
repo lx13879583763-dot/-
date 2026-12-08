@@ -1,0 +1,64 @@
+{
+  "name": "vocabulary-desktop",
+  "version": "1.0.0",
+  "description": "词屿 - 本地优先的 Windows 背单词软件",
+  "main": "main.js",
+  "author": "WorkBuddy",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "build:dictionary": "python scripts/build_dictionary.py",
+    "test": "node scripts/test.js",
+    "dist": "electron-builder --win portable --x64"
+  },
+  "devDependencies": {
+    "electron": "^39.2.4",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "local.ciyu.vocabulary",
+    "productName": "背单词",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "resources/dictionary.db",
+        "to": "dictionary.db"
+      },
+      {
+        "from": "resources/oxford.db",
+        "to": "oxford.db"
+      },
+      {
+        "from": "resources/THIRD_PARTY_NOTICES.txt",
+        "to": "THIRD_PARTY_NOTICES.txt"
+      },
+      {
+        "from": "resources/icon.png",
+        "to": "icon.png"
+      }
+    ],
+    "win": {
+      "icon": "resources/icon.png",
+      "target": [
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ],
+      "artifactName": "背单词.exe"
+    },
+    "portable": {
+      "requestExecutionLevel": "user"
+    },
+    "asar": true,
+    "compression": "normal"
+  }
+}

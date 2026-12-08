@@ -1,0 +1,55 @@
+词屿 · 背单词 - 第三方数据与服务说明
+====================================
+
+1. ECDICT / Free English to Chinese Dictionary Database
+   项目：https://github.com/skywind3000/ECDICT
+   用途：离线英汉释义、音标、CET4/CET6 标签、Oxford 3000 核心词标记、词形变化。
+   许可：MIT License
+
+   MIT License
+   Copyright (c) 2025 Linwei
+
+   Permission is hereby granted, free of charge, to any person obtaining a copy
+   of this software and associated documentation files (the "Software"), to deal
+   in the Software without restriction, including without limitation the rights
+   to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+   copies of the Software, and to permit persons to whom the Software is
+   furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in all
+   copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+   SOFTWARE.
+
+2. 有道词典公开查询页面
+   网站：https://dict.youdao.com
+   用途：在用户查询单词时在线补充双语例句、常用短语、考试标签与发音。
+   本应用不预打包其在线词条数据库，查询结果仅作为个人学习记录保存。
+
+3. Free Dictionary API
+   网站：https://dictionaryapi.dev
+   接口：https://api.dictionaryapi.dev/api/v2/entries/en/<word>
+   用途：在线补充英文释义、例句、音标与发音。
+
+4. 牛津高阶英汉双解词典（第10版）
+   来源：用户本机提供的 oald10.mdx，Oxford Advanced Learner's Dictionary 10th Edition。
+   用途：在本机为个人学习提供离线英汉双解释义、双语例句、搭配、词形与语法查询。
+   该词典内容的权利归原权利人所有，本说明不代表重新授权。请勿公开分发本词库。
+   原始 MDX 中引用的 sound:// 音频需要配套音频文件；用户提供的目录未包含音频资源，
+   因此应用使用在线词典发音，并在断网时回退到系统英文语音。
+
+5. Oxford Dictionaries API（用户可选配置）
+   网站：https://developer.oxforddictionaries.com
+   用途：用户提供自己的合法 API 凭据后，查询其账户获授权的 Oxford 在线数据集。
+   本软件不包含 Oxford API 凭据。Oxford 3000 核心词标记不等同于《牛津高阶》词典全文。
+
+6. Electron
+   网站：https://www.electronjs.org
+   许可：MIT License。Electron 及其组件的完整版权与许可文本包含在
+   安装包的 LICENSES 相关文件中。
