@@ -8,6 +8,7 @@ contextBridge.exposeInMainWorld('api', {
   listWords: options => ipcRenderer.invoke('list-words', options),
   reviewDates: () => ipcRenderer.invoke('review-dates'),
   reviewWords: date => ipcRenderer.invoke('review-words', date),
+  reviewPool: () => ipcRenderer.invoke('review-pool'),
   deleteWord: id => ipcRenderer.invoke('delete-word', id),
   updateWord: (id, changes) => ipcRenderer.invoke('update-word', id, changes),
   getWeeks: () => ipcRenderer.invoke('get-weeks'),

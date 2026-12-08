@@ -548,6 +548,11 @@ ipcMain.handle('review-dates', () => ({
 ipcMain.handle('review-words', (_event, date) =>
   db.prepare('SELECT word, translation, definition FROM words WHERE input_date = ? ORDER BY id').all(date)
 );
+ipcMain.handle('review-pool', () => db.prepare(`
+  SELECT word, translation, definition FROM words
+  WHERE translation <> '' OR definition <> ''
+  ORDER BY id DESC
+`).all());
 ipcMain.handle('delete-word', (_event, id) => { db.prepare('DELETE FROM words WHERE id = ?').run(Number(id)); return true; });
 ipcMain.handle('update-word', (_event, id, changes) => {
   const allowed = { notes: String(changes.notes ?? ''), status: ['new', 'learning', 'mastered'].includes(changes.status) ? changes.status : 'new' };

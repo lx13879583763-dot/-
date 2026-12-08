@@ -1,6 +1,6 @@
 const review = (() => {
   let session = null;
-  let loadingDates = 0;
+  let setupRequest = 0;
   let starting = false;
 
   function show(panel) {
@@ -16,17 +16,26 @@ const review = (() => {
   async function open() {
     if (session || starting) return;
     show('setup');
-    const request = ++loadingDates;
+    const request = ++setupRequest;
+    const random = $('#review-mode').value === 'random';
     const select = $('#review-date');
     const start = $('#review-start');
     const status = $('#review-setup-status');
     const previous = select.value;
-    select.disabled = start.disabled = true;
+    $('#review-date-field').classList.toggle('hidden', random);
+    $('#review-count-field').classList.toggle('hidden', !random);
+    $('#review-count').disabled = !random;
+    select.disabled = true;
+    start.disabled = !random;
+    if (random) {
+      status.textContent = '从所有录入日期中随机抽取有可用释义的单词。';
+      return;
+    }
     status.textContent = '正在读取录入日期…';
 
     try {
       const { today, dates } = await window.api.reviewDates();
-      if (request !== loadingDates) return;
+      if (request !== setupRequest) return;
       select.replaceChildren(...dates.map(({ date, count }) =>
         new Option(`${formatChineseDate(date)} · ${count} 个词`, date)
       ));
@@ -41,7 +50,7 @@ const review = (() => {
       select.disabled = start.disabled = false;
       status.textContent = '每轮练习所选日期的全部有释义单词。';
     } catch {
-      if (request !== loadingDates) return;
+      if (request !== setupRequest) return;
       status.textContent = '日期读取失败，请重新打开「默写复习」。';
     }
   }
@@ -66,55 +75,83 @@ const review = (() => {
     }
   }
 
+  function uniqueCards(cards) {
+    const unique = new Map();
+    for (const card of cards) {
+      const key = normalize(card.word);
+      if (!unique.has(key)) unique.set(key, card);
+    }
+    return [...unique.values()];
+  }
+
   async function start(event) {
     event.preventDefault();
-    if (starting || session) return;
-    const select = $('#review-date');
-    const roundsInput = $('#review-rounds');
     const startButton = $('#review-start');
+    if (startButton.disabled || starting || session) return;
+    const mode = $('#review-mode');
+    const select = $('#review-date');
+    const countInput = $('#review-count');
+    const roundsInput = $('#review-rounds');
     const status = $('#review-setup-status');
-    const date = select.value;
+    const random = mode.value === 'random';
+    const date = random ? null : select.value;
+    const count = countInput.valueAsNumber;
     const rounds = roundsInput.valueAsNumber;
-    if (!date || !roundsInput.reportValidity()) return;
+    if (!roundsInput.reportValidity() || (random ? !countInput.reportValidity() : !date)) return;
     if (!Number.isSafeInteger(rounds)) {
       status.textContent = '请输入较小的复习轮数。';
       return;
     }
+    if (random && !Number.isSafeInteger(count)) {
+      status.textContent = '请输入较小的抽取数量。';
+      return;
+    }
 
     starting = true;
-    select.disabled = roundsInput.disabled = startButton.disabled = true;
+    mode.disabled = select.disabled = countInput.disabled = roundsInput.disabled = startButton.disabled = true;
     status.textContent = '正在读取释义…';
     try {
-      const words = await window.api.reviewWords(date);
-      const cards = words.map(makeCard).filter(card => card.clue);
+      const words = random ? await window.api.reviewPool() : await window.api.reviewWords(date);
+      const usable = words.map(makeCard).filter(card => card.clue);
+      const cards = random ? uniqueCards(usable) : usable;
+      if (random && cards.length < count) {
+        status.textContent = cards.length
+          ? `目前有 ${cards.length} 个可用于随机默写的词，请将抽取数量改为 ${cards.length} 或更少。`
+          : '暂无可用于随机默写的单词，请先录入有释义的单词。';
+        return;
+      }
       if (!cards.length) {
         status.textContent = words.length
           ? '这一天的单词还没有可用于默写的释义，可到单词详情中重新查询。'
           : '这一天已没有单词记录，请选择其他日期。';
         return;
       }
-      if (!Number.isSafeInteger(rounds * cards.length)) {
+      if (!Number.isSafeInteger(rounds * (random ? count : cards.length))) {
         status.textContent = '请输入较小的复习轮数。';
         return;
       }
-      const unavailable = words.length - cards.length;
+      const unavailable = random ? 0 : words.length - cards.length;
       $('#review-source-note').textContent = `本次跳过了 ${unavailable} 个暂无可用释义的词。`;
       $('#review-source-note').classList.toggle('hidden', unavailable === 0);
-      session = { date, rounds, cards, round: 1, index: 0, checked: false, correct: 0, incorrect: 0, skipped: 0 };
       shuffle(cards);
+      if (random) cards.length = count;
+      session = { date, rounds, cards, round: 1, index: 0, checked: false, correct: 0, incorrect: 0, skipped: 0 };
       show('quiz');
       renderQuestion();
     } catch {
       status.textContent = '释义读取失败，请再试一次。';
     } finally {
       starting = false;
-      select.disabled = roundsInput.disabled = startButton.disabled = false;
+      mode.disabled = roundsInput.disabled = startButton.disabled = false;
+      select.disabled = random;
+      countInput.disabled = !random;
     }
   }
 
   function renderQuestion() {
     session.checked = false;
-    $('#review-progress').textContent = `${session.date} 录入 · 第 ${session.round} / ${session.rounds} 轮 · 第 ${session.index + 1} / ${session.cards.length} 题`;
+    const source = session.date ? `${session.date} 录入` : '随机抽词';
+    $('#review-progress').textContent = `${source} · 第 ${session.round} / ${session.rounds} 轮 · 第 ${session.index + 1} / ${session.cards.length} 题`;
     $('#review-clue').textContent = session.cards[session.index].clue;
     const input = $('#review-answer');
     input.value = '';
@@ -163,7 +200,8 @@ const review = (() => {
     session.index += 1;
     if (session.index === session.cards.length) {
       if (session.round === session.rounds) {
-        $('#review-summary-detail').textContent = `已完成 ${formatChineseDate(session.date)}录入的 ${session.cards.length} 个词，共 ${session.rounds} 轮。`;
+        const source = session.date ? `${formatChineseDate(session.date)}录入的` : '随机抽取的';
+        $('#review-summary-detail').textContent = `已完成${source} ${session.cards.length} 个词，共 ${session.rounds} 轮。`;
         for (const result of ['correct', 'incorrect', 'skipped']) $(`#review-${result}`).textContent = session[result];
         show('summary');
         focus('#review-summary-title');
@@ -179,10 +217,12 @@ const review = (() => {
   async function reset() {
     session = null;
     await open();
-    focus($('#review-date').disabled ? '[data-view="review"]' : '#review-date');
+    if (!$('#review-count').disabled) focus('#review-count');
+    else focus($('#review-date').disabled ? '[data-view="review"]' : '#review-date');
   }
 
   function bind() {
+    $('#review-mode').addEventListener('change', open);
     $('#review-setup').addEventListener('submit', start);
     $('#review-quiz').addEventListener('submit', nextQuestion);
     $('#review-skip').addEventListener('click', () => checkAnswer(true));
