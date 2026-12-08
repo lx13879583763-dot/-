@@ -87,12 +87,21 @@
       </section>
 
       <section id="view-review" class="view">
-        <header class="page-header"><div><h1>默写复习</h1><p class="subtitle">选择录入日期，按释义写出单词。</p></div></header>
+        <header class="page-header"><div><h1>默写复习</h1><p class="subtitle">按录入日期或随机抽词，按释义写出单词。</p></div></header>
 
         <form id="review-setup" class="review-panel">
           <div class="review-settings">
-            <label for="review-date">录入日期
+            <label class="review-mode-field" for="review-mode">复习方式
+              <select id="review-mode">
+                <option value="date">按录入日期</option>
+                <option value="random">随机抽词</option>
+              </select>
+            </label>
+            <label id="review-date-field" for="review-date">录入日期
               <select id="review-date" required disabled><option value="">请选择日期</option></select>
+            </label>
+            <label id="review-count-field" class="hidden" for="review-count">抽取数量
+              <input id="review-count" type="number" min="1" step="1" value="10" required disabled>
             </label>
             <label for="review-rounds">复习轮数
               <input id="review-rounds" type="number" min="1" step="1" value="1" required>

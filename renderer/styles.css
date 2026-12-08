@@ -17,6 +17,7 @@
 .delete-dialog .danger-button { background: #8f4d47; }
 .delete-dialog .danger-button:hover { background: #793b35; }
 
+#view-review .hidden { display: none; }
 .review-panel {
   width: min(100%, 740px);
   padding: 24px;
@@ -27,6 +28,7 @@
 }
 .review-panel h2 { margin: 0 0 12px; font-size: 18px; }
 .review-settings { display: grid; grid-template-columns: minmax(0, 1fr) 130px; gap: 16px; }
+.review-mode-field { grid-column: 1 / -1; }
 .review-panel label { display: block; font-weight: 600; }
 .review-panel input, .review-panel select {
   display: block;

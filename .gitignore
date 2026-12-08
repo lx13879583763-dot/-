@@ -30,3 +30,10 @@ desktop.ini
 *.exe
 *.msi
 *.asar
+# 个人单词数据库，不上传到 GitHub
+/data/vocabulary.db
+/data/vocabulary.db-shm
+/data/vocabulary.db-wal
+
+# Electron 系统运行数据和缓存
+/data/系统/
